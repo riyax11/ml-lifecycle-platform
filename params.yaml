@@ -1,0 +1,20 @@
+data:
+  path: data/raw/telco_churn.csv
+  test_size: 0.2
+  random_state: 42
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: churn
+
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+  random_forest:
+    n_estimators: 200
+    max_depth: 10
+  xgboost:
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.05
