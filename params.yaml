@@ -18,3 +18,12 @@ models:
     n_estimators: 300
     max_depth: 4
     learning_rate: 0.05
+
+thresholds:
+  min_f1: 0.55
+  min_roc_auc: 0.80
+
+promotion:
+  model_name: churn-model
+  metric: f1
+  min_improvement: 0.0
