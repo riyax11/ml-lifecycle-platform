@@ -97,7 +97,9 @@ def main():
             mlflow.log_metrics(metrics)
             # Links this run to the exact data version used (DVC pointer file)
             mlflow.log_artifact(d["path"] + ".dvc")
-            info = mlflow.sklearn.log_model(pipeline, name="model")
+            info = mlflow.sklearn.log_model(
+                pipeline, name="model", serialization_format="cloudpickle"
+            )
             mlflow.set_tag("model_uri", info.model_uri)
 
             results.append({"model": name, **metrics})

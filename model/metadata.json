@@ -1,0 +1,7 @@
+{
+  "model_name": "churn-model",
+  "version": "1",
+  "f1": "0.6263498920086393",
+  "roc_auc": "0.8398240719212585",
+  "run_id": "5eed2a088dc647d1abdb3c87ca922d0a"
+}
