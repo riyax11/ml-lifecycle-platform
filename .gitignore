@@ -6,3 +6,4 @@ mlruns/
 mlflow.db
 .env
 logs/
+reports/

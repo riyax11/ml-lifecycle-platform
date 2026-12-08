@@ -27,3 +27,11 @@ promotion:
   model_name: churn-model
   metric: f1
   min_improvement: 0.0
+
+monitoring:
+  prediction_log: logs/predictions.csv
+  report_path: reports/drift_report.html
+  window: 500
+  min_rows: 30
+  psi_threshold: 0.2
+  drift_share_threshold: 0.3
