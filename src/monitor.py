@@ -96,7 +96,15 @@ def format_alert(result, prediction, rows):
     return "\n".join(lines)
 
 
-def write_evidently_report(reference, current, path):
+def _drift_preset(preset_class, drift_share):
+    """Use our drift-share threshold in Evidently's report if this version supports it."""
+    try:
+        return preset_class(drift_share=drift_share)
+    except TypeError:
+        return preset_class()
+
+
+def write_evidently_report(reference, current, path, drift_share=0.5):
     """Save an Evidently HTML drift report. Works with old and new Evidently versions."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     columns = [c for c in reference.columns if c in current.columns]
@@ -114,7 +122,8 @@ def write_evidently_report(reference, current, path):
         )
         ref_ds = Dataset.from_pandas(ref, data_definition=definition)
         cur_ds = Dataset.from_pandas(cur, data_definition=definition)
-        Report([DataDriftPreset()]).run(cur_ds, ref_ds).save_html(str(path))
+        report = Report([_drift_preset(DataDriftPreset, drift_share)])
+        report.run(cur_ds, ref_ds).save_html(str(path))
         return True
     except Exception as exc:
         errors.append(f"new API: {exc}")
@@ -123,7 +132,7 @@ def write_evidently_report(reference, current, path):
         from evidently.metric_preset import DataDriftPreset
         from evidently.report import Report
 
-        report = Report(metrics=[DataDriftPreset()])
+        report = Report(metrics=[_drift_preset(DataDriftPreset, drift_share)])
         report.run(reference_data=ref, current_data=cur)
         report.save_html(str(path))
         return True
@@ -192,7 +201,9 @@ def main(argv=None):
     }
     (out_dir / "drift_status.json").write_text(json.dumps(status, indent=2), encoding="utf-8")
 
-    if not args.no_report and write_evidently_report(reference, current, cfg["report_path"]):
+    if not args.no_report and write_evidently_report(
+        reference, current, cfg["report_path"], cfg["drift_share_threshold"]
+    ):
         print(f"Evidently report saved to {cfg['report_path']}")
 
     if not drift:
