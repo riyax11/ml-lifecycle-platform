@@ -4,6 +4,8 @@
 
 An end-to-end, automated machine learning lifecycle: versioned data, tracked experiments, quality-gated model promotion, a containerised prediction API, CI/CD, and drift monitoring with alerts. The model (customer churn on the Telco dataset) is deliberately simple. The engineering around it is the project.
 
+**Live demo:** https://ml-lifecycle-platform.onrender.com/docs (free tier, so the first request after idle can take about a minute)
+
 ## Architecture
 
 ```mermaid
@@ -32,6 +34,7 @@ flowchart LR
 | Promotion gate | MLflow Model Registry | A model becomes `champion` only if it clears minimum F1 and ROC-AUC and beats the current champion |
 | Serving | FastAPI, Docker | Validated `/predict` endpoint and `/health`, with every prediction logged |
 | CI/CD | GitHub Actions | On every push: pull data, validate, run 20 tests, build and smoke-test the Docker image |
+| Deployment | Render | The Docker image is built and deployed from the repo after CI checks pass |
 | Monitoring | PSI, Evidently | Live traffic is compared with the training data, with an Evidently HTML report |
 | Alerts and retraining | Telegram, local log | An alert is sent on drift, and `--retrain` re-runs training and the promotion gate |
 
@@ -128,9 +131,10 @@ params.yaml           all settings in one place
 - **Drift uses PSI computed in the project's own tested code.** Evidently produces the visual report, but the alert logic does not depend on its output format, which has changed between versions. Both methods flagged the same 7 columns in the demo.
 - **No ground-truth labels in production.** True churn labels arrive months later, so performance is watched through prediction drift: in the demo, the mean predicted churn probability jumped from 0.39 to 0.73.
 - **DVC storage lives inside the repo.** The dataset is about 1 MB, so this lets CI pull data with no credentials. For larger data, switching to S3 or GCS is a one-line change of the DVC remote URL.
+- **Free-tier hosting:** the live API sleeps when idle, and its filesystem resets on restart, so monitoring runs outside the deployed service.
 
 ## Limitations and next steps
 
-- Deploy the API to a public URL and schedule the monitor against a persistent prediction store.
+- Schedule the monitor (for example a nightly GitHub Action) against a persistent prediction store.
 - Add true labels when they become available and track real model performance.
 - Move DVC storage to cloud object storage and add API authentication.
